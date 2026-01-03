@@ -1,0 +1,25 @@
+services:
+  minimind:
+    build: .
+    image: neosun/minimind:latest
+    container_name: minimind
+    runtime: nvidia
+    ports:
+      - "0.0.0.0:${PORT:-8998}:8998"
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=${NVIDIA_VISIBLE_DEVICES:-0}
+      - GPU_IDLE_TIMEOUT=${GPU_IDLE_TIMEOUT:-60}
+      - MODEL_PATH=${MODEL_PATH:-MiniMind2-Small}
+      - MAX_SEQ_LEN=${MAX_SEQ_LEN:-8192}
+      - TEMPERATURE=${TEMPERATURE:-0.85}
+    volumes:
+      - /tmp/minimind:/app/uploads
+      - ${MODEL_DIR:-./models}:/app/models:ro
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
